@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Øvrebø Slekta</title>
+<meta name="description" content="Slektstreet til Øvrebø-slekta">
+<meta name="theme-color" content="#2c7552">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Slekta">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#e6ece5; --surface:#f7faf5; --surface-2:#edf2ea; --ink:#1a2922; --muted:#56685e; --line:#c0ccbf;
+  --accent:#2c7552; --gold:#a97c2c; --branch:#7b634a; --link:#8a7158; --danger:#a8432f;
+  --shadow:0 1px 2px rgba(26,41,34,.07),0 10px 28px rgba(26,41,34,.09);
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1916; --surface:#14231e; --surface-2:#1a2c26; --ink:#e4ece5; --muted:#98ada1; --line:#2c433c;
+  --accent:#7cc39a; --gold:#d8b46a; --branch:#6e5a45; --link:#a08566; --danger:#e08a73;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1916; --surface:#14231e; --surface-2:#1a2c26; --ink:#e4ece5; --muted:#98ada1; --line:#2c433c;
+  --accent:#7cc39a; --gold:#d8b46a; --branch:#6e5a45; --link:#a08566; --danger:#e08a73;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35); color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 30%,var(--bg) 95%)}
+.wrap{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:max(28px,calc(env(safe-area-inset-top,0px) + 12px));padding-bottom:max(64px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#family{font-family:var(--f-display);font-size:clamp(34px,5.5vw,58px);line-height:1.05;color:var(--ink);margin:0;font-weight:400;text-wrap:balance;overflow-wrap:anywhere;border-bottom:1px dashed transparent;padding:0;max-width:100%;outline:none;cursor:text}
+#family:hover{border-bottom-color:var(--line)}
+#family:focus-visible{border-bottom-color:var(--accent)}
+.stats{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-weight:600}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.sync.saving::before{background:var(--gold);animation:pulse 1s ease-in-out infinite}
+.sync.offline::before{background:var(--muted)}
+.sync.err{color:var(--danger)}
+.sync.err::before{background:var(--danger)}
+.sync.demo::before{background:var(--gold)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:999px;padding:8px 14px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .2s,background .2s,transform .15s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.card:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.warn{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,var(--line))}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{font:inherit;font-size:14px;font-weight:600;color:var(--accent);background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.zoom{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.zoom button{font:inherit;font-weight:700;width:32px;height:32px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.zoom button:hover{background:var(--surface-2)}
+.zoom span{min-width:46px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.menu{position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.menu-pop button{font:inherit;font-size:14px;text-align:left;color:var(--ink);background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
+.menu-pop button:hover{background:var(--surface-2)}
+.menu-pop .who{font-size:12.5px;color:var(--muted);padding:6px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.notice{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--muted);padding:10px 14px;border-radius:12px;border:1px dashed var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.notice strong{color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.notice span{flex:1 1 240px}
+.notice .btns{display:flex;flex-wrap:wrap;gap:8px}
+
+.viewport{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border-radius:20px;scrollbar-width:thin}
+.stage{position:relative;margin:0 auto}
+.inner{position:absolute;top:0;left:0;transform-origin:0 0}
+.inner svg{position:absolute;inset:0;overflow:visible}
+.lk{fill:none;stroke:var(--link);stroke-width:2.2;stroke-linecap:round;opacity:.75;transition:opacity .3s,stroke .3s,stroke-width .3s}
+.lk.hot{stroke:var(--accent);stroke-width:3;opacity:1}
+.lk.dim{opacity:.18}
+.couple{stroke:var(--gold);stroke-width:2;transition:opacity .3s}
+.ring{fill:var(--bg);stroke:var(--gold);stroke-width:2;transition:opacity .3s}
+.couple.dim,.ring.dim{opacity:.25}
+
+.glabel{position:absolute;left:0;display:flex;flex-direction:column;line-height:1.1;color:var(--muted)}
+.glabel b{font-family:var(--f-display);font-size:26px;font-weight:400;color:var(--ink);opacity:.8}
+.glabel span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+
+.card{position:absolute;width:172px;height:74px;display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;font:inherit;color:var(--ink);border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:var(--shadow);cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,opacity .3s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent),var(--shadow)}
+.card.dim{opacity:.32}
+.av{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.02em;color:var(--surface);background:color-mix(in oklab,var(--accent) var(--mix),var(--gold))}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.pic{background:var(--surface-2)}
+.card.gone .av{background:transparent;color:var(--muted);border:1.5px solid color-mix(in oklab,var(--accent) var(--mix),var(--gold))}
+.card.gone .av.pic img{filter:grayscale(1)}
+.txt{display:flex;flex-direction:column;min-width:0}
+.nm{font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yr{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl{font-size:12px;color:var(--muted);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.photo{display:flex;align-items:center;gap:14px;padding:4px 0 2px}
+.ph-img{flex:none;width:92px;height:92px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:2px dashed var(--line);background:var(--surface-2);color:var(--muted);font-family:var(--f-display);font-size:34px;cursor:pointer;transition:border-color .2s}
+.ph-img:hover,.ph-img.drag{border-color:var(--accent)}
+.ph-img.has{border-style:solid;border-color:var(--gold)}
+.ph-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ph-side .btn{justify-content:center;padding:6px 12px;font-size:13px}
+.ph-msg{font-size:12.5px;color:var(--muted);line-height:1.35}
+.ph-msg.err{color:var(--danger)}
+.ph-msg.ok{color:var(--accent)}
+
+.animate .card{animation:rise .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.animate .lk{stroke-dasharray:1;stroke-dashoffset:1;animation:grow 1.1s cubic-bezier(.4,0,.2,1) forwards;animation-delay:var(--d)}
+.animate .couple,.animate .ring{animation:fade .6s ease both;animation-delay:var(--d)}
+.card.fresh{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@keyframes grow{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:0}
+
+/* Panel */
+#panel{position:fixed;z-index:20;top:max(16px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:340px;display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow);animation:slide .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{opacity:0;transform:translateX(20px)}}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 18px 6px}
+.ph h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.pb{overflow-y:auto;padding:8px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.field input,.field textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;outline:none}
+.field textarea{resize:vertical;min-height:70px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rels{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.rel{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.rel > span{width:62px;flex:none;color:var(--muted);font-weight:600}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.none{color:var(--muted);font-style:italic}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.actions .btn{justify-content:center}
+.actions .full{grid-column:1/-1}
+.byline{font-size:12px;color:var(--muted)}
+
+/* Dialogs */
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dlg{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);animation:pop .3s cubic-bezier(.2,1.2,.4,1)}
+.dlg h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.1}
+.dlg p{margin:0;color:var(--muted)}
+.dlg code{font-family:var(--f-body);font-weight:700;color:var(--danger);letter-spacing:.06em}
+.dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:var(--surface)}
+.copyrow{display:flex;gap:8px}
+.copyrow input{flex:1;min-width:0}
+.mlist{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.mrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .link{font-size:13px;color:var(--danger)}
+
+/* Sign-in gate */
+#gate{z-index:50;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+#gate .dlg{max-width:400px}
+#gate h3{font-size:40px}
+.g-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.g-msg{font-size:14px;color:var(--muted)}
+.g-msg.err{color:var(--danger)}
+.g-msg.ok{color:var(--accent)}
+.g-main{width:100%;justify-content:center;padding:11px 14px;font-size:15px}
+
+@media (max-width:760px){
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:78vh;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);animation-name:sheet}
+  @keyframes sheet{from{transform:translateY(30px);opacity:0}}
+  .wrap{padding-bottom:max(48px,env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .animate .lk{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="eyebrow">Slektstre</span>
+      <h1 id="family" contenteditable="true" spellcheck="false" role="textbox" aria-label="Navn på slekta">Øvrebø Slekta</h1>
+      <div class="stats" id="stats"></div>
+      <span class="sync" id="sync"></span>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" id="add">+ Ny person</button>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button id="zout" aria-label="Zoom ut">−</button>
+        <span id="zlab">100%</span>
+        <button id="zin" aria-label="Zoom inn">+</button>
+      </div>
+      <button class="btn" id="fit">Tilpass</button>
+      <details class="menu" id="menu">
+        <summary class="btn">Meny</summary>
+        <div class="menu-pop">
+          <div class="who" id="who"></div>
+          <button id="m-invite">Inviter til slekta</button>
+          <button id="install" hidden>Installer som app</button>
+          <button id="m-backup">Last ned sikkerhetskopi</button>
+          <button id="m-import">Importer</button>
+          <button id="m-out">Logg ut</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="notice" id="demo" hidden>
+    <strong>Demo</strong>
+    <span>Appen er ikke koblet til databasen ennå, så endringer lagres bare i denne nettleseren. Følg VEILEDNING.md for å koble den til.</span>
+  </div>
+
+  <div class="notice" id="ioshint" hidden>
+    <strong>Tips</strong>
+    <span>Legg slekta på hjem-skjermen: trykk på Del-knappen nederst i Safari og velg «Legg til på Hjem-skjerm».</span>
+    <button class="link" id="ioshint-x">Skjønner</button>
+  </div>
+
+  <div class="notice" id="empty" hidden>
+    <strong>Tomt tre</strong>
+    <span>Det er ingen personer i slekta ennå. Start med Øvrebø-treet, eller importer det du har lagret fra den gamle siden.</span>
+    <div class="btns">
+      <button class="btn primary" id="e-seed">Start med Øvrebø-treet</button>
+      <button class="btn" id="e-import">Importer</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="vp">
+    <div class="stage" id="stage"><div class="inner" id="inner"></div></div>
+  </div>
+  <p class="hint">Røttene er de eldste. Hver ny generasjon vokser oppover i kronen. * = født, † = død.</p>
+</div>
+
+<aside id="panel" hidden aria-label="Person">
+  <div class="ph"><h2 id="p-title">Person</h2><button class="x" id="close" aria-label="Lukk">×</button></div>
+  <div class="pb">
+    <div class="photo">
+      <div class="ph-img" id="ph-img" role="button" tabindex="0" aria-label="Legg til bilde"></div>
+      <div class="ph-side">
+        <button class="btn" id="ph-add" type="button">Legg til bilde</button>
+        <button class="btn warn" id="ph-del" type="button" hidden>Fjern bilde</button>
+        <span class="ph-msg" id="ph-msg"></span>
+      </div>
+      <input type="file" id="ph-file" accept="image/*" hidden>
+    </div>
+    <div class="field"><label for="f-name">Navn</label><input id="f-name" maxlength="60" autocomplete="off"></div>
+    <div class="row2">
+      <div class="field"><label for="f-born">Født (år)</label><input id="f-born" inputmode="numeric" maxlength="4" placeholder="1950"></div>
+      <div class="field"><label for="f-died">Død (år)</label><input id="f-died" inputmode="numeric" maxlength="4" placeholder="Lever"></div>
+    </div>
+    <div class="field"><label for="f-place">Sted</label><input id="f-place" maxlength="40" placeholder="Fødested eller bosted"></div>
+    <div class="field"><label for="f-note">Notat</label><textarea id="f-note" maxlength="1000" placeholder="Yrke, historier, minner"></textarea></div>
+    <div class="rels" id="rels"></div>
+    <div class="actions">
+      <button class="btn" id="a-parent">+ Forelder</button>
+      <button class="btn" id="a-partner">+ Partner</button>
+      <button class="btn" id="a-child">+ Barn</button>
+      <button class="btn" id="a-sib">+ Søsken</button>
+      <button class="btn warn full" id="a-del">Slett person</button>
+    </div>
+    <div class="byline" id="byline"></div>
+  </div>
+</aside>
+
+<!-- Confirm -->
+<div id="confirm" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="c-title">
+  <form class="dlg" id="c-form">
+    <h3 id="c-title"></h3>
+    <p id="c-text"></p>
+    <div class="field"><label for="c-input">Skriv <code id="c-word"></code> for å bekrefte</label><input id="c-input" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div class="btns"><button type="button" class="btn" id="c-cancel">Avbryt</button><button type="submit" class="btn danger" id="c-ok" disabled></button></div>
+  </form>
+</div>
+
+<!-- Invite -->
+<div id="mem" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <form class="dlg" id="m-form">
+    <h3 id="m-title">Inviter til slekta</h3>
+    <p>Skriv e-postadressen til den du vil invitere. Send dem lenken under. De lager en konto med den samme e-postadressen og kommer rett inn.</p>
+    <div class="field"><label for="m-email">E-post</label><input id="m-email" type="email" autocomplete="off" inputmode="email" placeholder="navn@eksempel.no"></div>
+    <div class="btns"><button type="button" class="btn" id="m-close">Lukk</button><button type="submit" class="btn primary" id="m-add">Inviter</button></div>
+    <span class="ph-msg" id="m-msg"></span>
+    <div class="field"><label for="m-link">Lenke til appen</label><div class="copyrow"><input id="m-link" readonly><button type="button" class="btn" id="m-copy">Kopier</button></div></div>
+    <div class="field"><label>Med i slekta</label><div class="mlist" id="m-list"></div></div>
+  </form>
+</div>
+
+<!-- Import -->
+<div id="imp" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="i-title">
+  <form class="dlg" id="i-form">
+    <h3 id="i-title">Importer</h3>
+    <p>Lim inn teksten fra «Eksporter» på den gamle siden, eller velg en sikkerhetskopi-fil. Personer som allerede finnes blir oppdatert, nye blir lagt til.</p>
+    <div class="field"><label for="i-text">Tekst</label><textarea id="i-text" rows="5" spellcheck="false"></textarea></div>
+    <div class="field"><label for="i-file">Eller fil</label><input id="i-file" type="file" accept=".json,application/json"></div>
+    <span class="ph-msg" id="i-msg"></span>
+    <div class="btns"><button type="button" class="btn" id="i-close">Avbryt</button><button type="submit" class="btn primary">Importer</button></div>
+  </form>
+</div>
+
+<!-- Sign-in gate -->
+<div id="gate" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="dlg">
+    <span class="eyebrow">Slektstre</span>
+    <h3 id="g-title">Øvrebø Slekta</h3>
+    <p id="g-text"></p>
+    <form id="g-form" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><label for="g-email">E-post</label><input id="g-email" type="email" autocomplete="email" inputmode="email" required></div>
+      <div class="field" id="g-pwf"><label for="g-pw">Passord</label><input id="g-pw" type="password" autocomplete="current-password" minlength="6"></div>
+      <button type="submit" class="btn primary g-main" id="g-go">Logg inn</button>
+    </form>
+    <div class="g-links" id="g-links" hidden>
+      <button type="button" class="link" id="g-mode">Ny her? Lag konto</button>
+      <button type="button" class="link" id="g-forgot">Glemt passord?</button>
+    </div>
+    <div id="g-acts" class="btns" hidden></div>
+    <div class="g-msg" id="g-msg" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
+
+/* ---------------- Config ---------------- */
+const CFG=window.SLEKTA_CONFIG||{};
+const FB=CFG.firebase||{};
+const LIVE=!!(FB.apiKey&&!/^LIM/i.test(FB.apiKey)&&window.firebase);
+const DEMO_KEY='slekta-ovrebo.demo';
+
+/* ---------------- Data ---------------- */
+const SAMPLE=()=>({family:'Øvrebø Slekta',people:[
+ {id:'p11',name:'Foreldre (ukjent)',note:'Foreldrene til Gaute Alvin og søsknene. Bytt navn når du vet hvem de var, og legg til partner.',parents:[],partner:''},
+ {id:'p12',name:'Anna Øvrebø',parents:['p11'],partner:''},
+ {id:'p13',name:'Lars Algot Øvrebø',parents:['p11'],partner:''},
+ {id:'p14',name:'Sissel Øvrebø',parents:['p11'],partner:''},
+ {id:'p9',name:'Gaute Alvin Øvrebø',parents:['p11'],partner:'p10'},
+ {id:'p10',name:'Ragnhild Øvrebø',parents:[],partner:'p9'},
+ {id:'p1',name:'Arbjørn Hansen',note:'Gift inn i slekta.',parents:[],partner:'p2'},
+ {id:'p2',name:'Lillian Øvrebø Hansen',parents:['p9','p10'],partner:'p1'},
+ {id:'p15',name:'Reidar Øvrebø',parents:['p9','p10'],partner:''},
+ {id:'p3',name:'Gaute Øvrebø Hansen',parents:['p1','p2'],partner:'p4'},
+ {id:'p4',name:'Siv Vindedal Hansen',note:'Gift inn i slekta.',parents:[],partner:'p3'},
+ {id:'p5',name:'Mina Vindedal Hansen',parents:['p3','p4'],partner:''},
+ {id:'p6',name:'Pia Vindedal Hansen',parents:['p3','p4'],partner:''}
+].map((p,i)=>({id:p.id,...pick(p),ord:i+1}))});
+
+const okPhoto=v=>typeof v==='string'&&v.length<900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+const yr=v=>{const m=String(v??'').match(/\d{3,4}/);return m?m[0]:''};
+function pick(p){return{
+  name:String(p.name||'').slice(0,60),born:yr(p.born),died:yr(p.died),
+  place:String(p.place||'').slice(0,40),note:String(p.note||'').slice(0,1000),
+  parents:Array.isArray(p.parents)?[...new Set(p.parents.map(String))].slice(0,2):[],
+  partner:typeof p.partner==='string'?p.partner:'',
+  photo:okPhoto(p.photo)?p.photo:'',
+  ord:typeof p.ord==='number'&&isFinite(p.ord)?p.ord:0
+}}
+const sig=p=>JSON.stringify(pick(p));
+const byOrd=(a,b)=>(a.ord||0)-(b.ord||0);
+
+let state={family:'Øvrebø Slekta',people:[]};
+let sel=null;
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const byId=id=>state.people.find(p=>p.id===id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=n=>{const w=(n||'').trim().split(/\s+/).filter(Boolean);return (w.length>1?w[0][0]+w[w.length-1][0]:(w[0]||'?')[0]).toUpperCase()};
+const years=p=>[p.born?'* '+p.born:'',p.died?'† '+p.died:''].filter(Boolean).join('  ')||'Ukjent år';
+
+/* ---------------- Saving ---------------- */
+let db=null,auth=null,col=null,metaDoc=null,me=null,unsubs=[];
+const synced=new Map();let syncedFamily=null,flushT=null,meta={};
+const syncEl=$('sync');
+function setStatus(s){
+  const T={ok:'Synkronisert',saving:'Lagrer…',offline:'Frakoblet. Endringer sendes når du er på nett.',err:'Klarte ikke å lagre. Prøv å laste siden på nytt.',demo:'Lagres bare i denne nettleseren'};
+  syncEl.className='sync '+s;syncEl.textContent=T[s]||'';
+}
+function save(){
+  if(LIVE){if(!col)return false;clearTimeout(flushT);flushT=setTimeout(flush,450);setStatus(navigator.onLine?'saving':'offline');return true}
+  try{localStorage.setItem(DEMO_KEY,JSON.stringify(state));return true}catch(e){return false}
+}
+const touched=save;
+async function flush(){
+  clearTimeout(flushT);flushT=null;if(!LIVE||!col)return;
+  const ops=[],ids=new Set(state.people.map(p=>p.id));
+  const ts=firebase.firestore.FieldValue.serverTimestamp();
+  for(const p of state.people){const s=sig(p);if(synced.get(p.id)!==s){ops.push({t:'set',id:p.id,data:{...pick(p),updatedAt:ts,updatedBy:me||''}});synced.set(p.id,s)}}
+  for(const id of [...synced.keys()])if(!ids.has(id)){ops.push({t:'del',id});synced.delete(id)}
+  if(state.family&&state.family!==syncedFamily){ops.push({t:'meta',data:{family:state.family}});syncedFamily=state.family}
+  if(!ops.length){setStatus(navigator.onLine?'ok':'offline');return}
+  try{
+    for(let i=0;i<ops.length;i+=400){
+      const b=db.batch();
+      for(const o of ops.slice(i,i+400)){if(o.t==='del')b.delete(col.doc(o.id));else if(o.t==='meta')b.set(metaDoc,o.data,{merge:true});else b.set(col.doc(o.id),o.data)}
+      await b.commit();
+    }
+    if(!flushT)setStatus('ok');
+  }catch(e){console.error(e);setStatus('err')}
+}
+addEventListener('online',()=>{if(LIVE&&col&&!flushT)setStatus('ok')});
+addEventListener('offline',()=>{if(LIVE&&col)setStatus('offline')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&flushT)flush()});
+addEventListener('pagehide',()=>{if(flushT)flush()});
+
+/* ---------------- Layout ---------------- */
+const CW=172,CH=74,GC=20,ROW=170,PAD=40,LAB=86;
+function layout(){
+  const P=state.people, by=new Map(P.map(p=>[p.id,p]));
+  const gen=new Map(P.map(p=>[p.id,0]));
+  for(let it=0;it<80;it++){let ch=false;for(const p of P){let g=0;const ps=p.parents.filter(i=>by.has(i));if(ps.length)g=Math.max(...ps.map(i=>gen.get(i)))+1;if(p.partner&&by.has(p.partner))g=Math.max(g,gen.get(p.partner));if(!ps.length){const kg=P.filter(c=>c.parents.includes(p.id)).map(c=>gen.get(c.id));if(kg.length)g=Math.max(g,Math.max(...kg)-1)}else{for(const q of P)if(q!==p&&q.parents.some(i=>ps.includes(i)))g=Math.max(g,gen.get(q.id))}if(g>gen.get(p.id)){gen.set(p.id,g);ch=true}}if(!ch)break}
+  const maxG=P.length?Math.max(...gen.values()):0;
+  const cx=new Map(), couples=[], GS=64;
+  const hasPar=p=>p.parents.some(i=>by.has(i));
+  const unitOf=new Map(), units=[];
+  const mk=m=>{const u={m,kids:[],i:units.length};units.push(u);m.forEach(p=>unitOf.set(p.id,u));return u};
+  for(const p of P){
+    if(unitOf.has(p.id))continue;
+    const q=p.partner&&by.get(p.partner);
+    if(!hasPar(p)&&q&&hasPar(q)&&gen.get(q.id)===gen.get(p.id))continue;
+    const m=[p];
+    if(q&&!unitOf.has(q.id)&&!hasPar(q)&&gen.get(q.id)===gen.get(p.id))m.push(q);
+    mk(m);
+  }
+  for(const p of P)if(!unitOf.has(p.id)){const q=p.partner&&by.get(p.partner),u=q&&unitOf.get(q.id);if(u&&u.m.length===1&&!hasPar(p)){u.m.push(p);unitOf.set(p.id,u)}else mk([p])}
+  const roots=[];
+  for(const u of units){
+    let par=null;
+    for(const i of u.m[0].parents){const pu=by.has(i)&&unitOf.get(i);if(pu&&pu!==u){par=pu;break}}
+    if(par)par.kids.push(u);else roots.push(u);
+  }
+  const uw=u=>u.m.length*CW+(u.m.length-1)*GC;
+  const wt=u=>u.wt??(u.wt=u.m.length+u.kids.reduce((t,k)=>t+wt(k),0));
+  function fan(list){
+    const s=[...list].sort((a,b)=>wt(b)-wt(a)||a.i-b.i),A=s[0];
+    if(s.length>1&&wt(s[0])===wt(s[1])){
+      const o=[...list].sort((a,b)=>a.i-b.i);let x=0;
+      o.forEach(k=>{k.off=x+k.L;x=k.off+k.R+GS});
+      const sh=(x-GS)/2;o.forEach(k=>{k.off-=sh;k.side=k.off<0?-1:1});
+      return [o[0].off-o[0].L,o[o.length-1].off+o[o.length-1].R];
+    }
+    A.off=0;A.side=0;let le=-A.L,re=A.R;
+    s.slice(1).forEach(k=>{if(-le<=re){k.off=le-GS-k.R;le=k.off-k.L;k.side=-1}else{k.off=re+GS+k.L;re=k.off+k.R;k.side=1}});
+    return [le,re];
+  }
+  function ext(u){
+    u.kids.forEach(ext);const w=uw(u);
+    if(!u.kids.length){u.L=u.R=w/2;return}
+    const [le,re]=fan(u.kids);u.L=Math.max(w/2,-le);u.R=Math.max(w/2,re);
+  }
+  function place(u,x,side){
+    const m=u.m.length===2&&side<0?[u.m[1],u.m[0]]:u.m,w=uw(u);
+    m.forEach((p,i)=>cx.set(p.id,x-w/2+CW/2+i*(CW+GC)));
+    if(m.length===2)couples.push([m[0].id,m[1].id]);
+    u.kids.forEach(k=>place(k,x+k.off,k.side));
+  }
+  if(roots.length){roots.forEach(ext);fan(roots);roots.forEach(r=>place(r,r.off,r.side))}
+  let mn=0,mx=0;cx.forEach(v=>{mn=Math.min(mn,v);mx=Math.max(mx,v)});
+  const half=Math.max(-mn,mx)+CW/2, off=PAD+LAB+half;
+  cx.forEach((v,k)=>cx.set(k,v+off));
+  const W=2*off, H=PAD*2+maxG*ROW+CH;
+  const top=g=>PAD+(maxG-g)*ROW;
+  return {by,gen,cx,maxG,W,H,top,couples};
+}
+
+/* ---------------- Relations ---------------- */
+function related(id){
+  const set=new Set([id]);const p=byId(id);if(!p)return set;
+  const up=x=>{const q=byId(x);if(!q)return;q.parents.forEach(i=>{if(!set.has(i)){set.add(i);up(i)}})};
+  const down=x=>{state.people.forEach(c=>{if(c.parents.includes(x)&&!set.has(c.id)){set.add(c.id);down(c.id)}})};
+  up(id);down(id);return set;
+}
+const childrenOf=id=>state.people.filter(c=>c.parents.includes(id));
+
+/* ---------------- Render tree ---------------- */
+const inner=$('inner'),stage=$('stage'),vp=$('vp');
+let L=null,zoom=1;
+function render(anim,fresh){
+  L=layout();const {by,gen,cx,maxG,W,H,top,couples}=L;
+  const rel=sel?related(sel):null;
+  const dim=id=>rel&&!rel.has(id);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  for(const c of state.people){
+    const ps=c.parents.filter(i=>by.has(i));if(!ps.length)continue;
+    const ex=cx.get(c.id),ey=top(gen.get(c.id))+CH,d=(gen.get(c.id)*0.28+0.15).toFixed(2);
+    const srcs=[];
+    if(ps.length===2&&couples.some(([a,b])=>(a===ps[0]&&b===ps[1])||(a===ps[1]&&b===ps[0])))srcs.push({x:(cx.get(ps[0])+cx.get(ps[1]))/2,y:top(gen.get(ps[0]))+CH/2,ids:ps});
+    else ps.forEach(i=>srcs.push({x:cx.get(i),y:top(gen.get(i)),ids:[i]}));
+    for(const o of srcs){
+      const k=(o.y-ey)*0.55;
+      const hot=rel&&rel.has(c.id)&&o.ids.some(i=>rel.has(i));
+      s+=`<path class="lk${rel?(hot?' hot':' dim'):''}" pathLength="1" style="--d:${d}s" d="M${o.x},${o.y} C${o.x},${o.y-k} ${ex},${ey+k} ${ex},${ey}"/>`;
+    }
+  }
+  for(const [a,b] of couples){
+    const g=gen.get(a),y=top(g)+CH/2,x1=cx.get(a)+CW/2,x2=cx.get(b)-CW/2,m=(x1+x2)/2,dd=dim(a)||dim(b)?' dim':'',d=(g*0.28+0.1).toFixed(2);
+    s+=`<line class="couple${dd}" style="--d:${d}s" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><circle class="ring${dd}" style="--d:${d}s" cx="${m}" cy="${y}" r="5"/>`;
+  }
+  s+='</svg>';
+  if(state.people.length)for(let g=0;g<=maxG;g++){
+    const sub=g===0?'Røtter':(g===maxG&&maxG>0?'Krone':'Generasjon');
+    s+=`<div class="glabel" style="top:${top(g)+CH/2-20}px;left:${PAD-8}px"><b>${g+1}</b><span>${sub}</span></div>`;
+  }
+  const order=new Map();
+  for(const p of state.people){
+    const g=gen.get(p.id),i=(order.get(g)||0);order.set(g,i+1);
+    const mix=Math.max(20,85-g*18)+'%';
+    s+=`<button class="card${p.died?' gone':''}${p.id===sel?' sel':''}${dim(p.id)?' dim':''}${p.id===fresh?' fresh':''}" data-id="${esc(p.id)}" style="left:${cx.get(p.id)-CW/2}px;top:${top(g)}px;--d:${(g*0.28+i*0.05).toFixed(2)}s;--mix:${mix}" aria-label="${esc(p.name)}, ${esc(years(p))}">
+      <span class="av${okPhoto(p.photo)?' pic':''}">${okPhoto(p.photo)?`<img src="${p.photo}" alt="">`:esc(initials(p.name))}</span>
+      <span class="txt"><span class="nm">${esc(p.name||'Uten navn')}</span><span class="yr">${esc(years(p))}</span>${p.place?`<span class="pl">${esc(p.place)}</span>`:''}</span></button>`;
+  }
+  inner.innerHTML=s;
+  inner.classList.toggle('animate',!!anim);
+  inner.style.width=W+'px';inner.style.height=H+'px';
+  applyZoom();stats();
+}
+function applyZoom(){
+  if(!L)return;
+  inner.style.transform=`scale(${zoom})`;
+  stage.style.width=L.W*zoom+'px';stage.style.height=L.H*zoom+'px';
+  $('zlab').textContent=Math.round(zoom*100)+'%';
+}
+function fit(){if(!L)return;zoom=Math.max(.4,Math.min(1,(vp.clientWidth-2)/L.W));applyZoom();requestAnimationFrame(()=>{vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2})}
+function stats(){
+  const P=state.people,ys=P.flatMap(p=>[+p.born,+p.died]).filter(n=>n>0);
+  const span=ys.length?` · <b>${Math.min(...ys)}</b> til <b>${Math.max(...ys)}</b>`:'';
+  $('stats').innerHTML=`<b>${P.length}</b> ${P.length===1?'person':'personer'} · <b>${P.length?L.maxG+1:0}</b> ${L.maxG?'generasjoner':'generasjon'}${span}`;
+}
+
+/* ---------------- Panel ---------------- */
+const panel=$('panel'),F={name:'f-name',born:'f-born',died:'f-died',place:'f-place',note:'f-note'};
+function select(id){sel=id;render(false);renderPanel(true)}
+function renderPanel(fill){
+  const p=sel&&byId(sel);
+  if(!p){panel.hidden=true;return}
+  panel.hidden=false;
+  $('p-title').textContent=p.name||'Uten navn';
+  if(fill)for(const k in F)$(F[k]).value=p[k]||'';
+  showPhoto(p,fill);
+  const chips=ids=>ids.length?ids.map(i=>{const q=byId(i);return q?`<button class="chip" data-goto="${esc(i)}">${esc(q.name||'Uten navn')}</button>`:''}).join(''):'<span class="none">Ingen registrert</span>';
+  const sibs=state.people.filter(q=>q.id!==p.id&&p.parents.length&&q.parents.some(i=>p.parents.includes(i))).map(q=>q.id);
+  $('rels').innerHTML=
+    `<div class="rel"><span>Foreldre</span>${chips(p.parents.filter(byId))}</div>
+     <div class="rel"><span>Partner</span>${chips(p.partner&&byId(p.partner)?[p.partner]:[])}</div>
+     <div class="rel"><span>Søsken</span>${chips(sibs)}</div>
+     <div class="rel"><span>Barn</span>${chips(childrenOf(p.id).map(c=>c.id))}</div>`;
+  $('a-parent').disabled=p.parents.filter(byId).length>=2;
+  $('a-partner').disabled=!!(p.partner&&byId(p.partner));
+  $('a-sib').disabled=!p.parents.filter(byId).length;
+  const m=meta[p.id];
+  $('byline').textContent=m&&m.by?`Sist endret av ${m.by}${m.at?' '+m.at.toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'}):''}`:'';
+  resetDel();
+}
+for(const k in F){
+  $(F[k]).addEventListener('input',e=>{
+    const p=byId(sel);if(!p)return;let v=e.target.value;
+    if(k==='born'||k==='died'){v=v.replace(/\D/g,'').slice(0,4);e.target.value=v}
+    p[k]=v;touched();render(false);
+    if(k==='name')$('p-title').textContent=v||'Uten navn';
+  });
+}
+$('rels').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)select(b.dataset.goto)});
+const closePanel=()=>{sel=null;render(false);renderPanel()};
+$('close').onclick=closePanel;
+inner.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)select(c.dataset.id);else if(sel)closePanel()});
+
+/* ---------------- Photos ---------------- */
+const phImg=$('ph-img'),phAdd=$('ph-add'),phDel=$('ph-del'),phMsg=$('ph-msg'),phFile=$('ph-file');
+const PH_NOTE=LIVE?'Trykk eller dra et bilde hit. Alle i slekta ser bildet.':'Trykk eller dra et bilde hit. Lagres i denne nettleseren.';
+function phSay(t,kind){phMsg.textContent=t;phMsg.classList.toggle('err',kind==='err');phMsg.classList.toggle('ok',kind==='ok')}
+function showPhoto(p,reset){
+  const has=okPhoto(p.photo);
+  phImg.classList.toggle('has',has);
+  phImg.innerHTML=has?`<img src="${p.photo}" alt="Bilde av ${esc(p.name||'personen')}">`:esc(initials(p.name));
+  phAdd.textContent=has?'Bytt bilde':'Legg til bilde';
+  phDel.hidden=!has;
+  if(reset)phSay(PH_NOTE);
+}
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const S=320,m=Math.min(im.naturalWidth,im.naturalHeight);
+      if(!m){URL.revokeObjectURL(url);rej();return}
+      const c=document.createElement('canvas');c.width=c.height=Math.min(S,m);
+      c.getContext('2d').drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82));
+    };
+    im.onerror=()=>{URL.revokeObjectURL(url);rej()};
+    im.src=url;
+  });
+}
+async function setPhoto(file){
+  const p=byId(sel);if(!p||!file)return;
+  if(!/^image\//.test(file.type)){phSay('Det der ser ikke ut som et bilde. Prøv en JPG eller PNG.','err');return}
+  phSay('Gjør klar bildet…');
+  let data;try{data=await shrink(file)}catch(e){phSay('Klarte ikke å lese bildet. Prøv et annet.','err');return}
+  const old=p.photo;p.photo=data;
+  if(!save()){p.photo=old||'';phSay('Det er ikke plass til flere bilder i denne nettleseren. Fjern et bilde og prøv igjen.','err');return}
+  render(false);showPhoto(p);phSay('Bildet er lagt til.','ok');
+}
+phAdd.onclick=()=>phFile.click();
+phImg.onclick=()=>phFile.click();
+phImg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();phFile.click()}};
+phFile.onchange=()=>{setPhoto(phFile.files&&phFile.files[0]);phFile.value=''};
+phDel.onclick=()=>{const p=byId(sel);if(!p)return;p.photo='';save();render(false);showPhoto(p);phSay('Bildet er fjernet.')};
+['dragenter','dragover'].forEach(t=>phImg.addEventListener(t,e=>{e.preventDefault();phImg.classList.add('drag')}));
+['dragleave','drop'].forEach(t=>phImg.addEventListener(t,e=>{e.preventDefault();phImg.classList.remove('drag')}));
+phImg.addEventListener('drop',e=>setPhoto(e.dataTransfer&&e.dataTransfer.files[0]));
+
+/* ---------------- Editing ---------------- */
+function addPerson(o){
+  const p=Object.assign({id:uid(),name:'Nytt navn',born:'',died:'',place:'',note:'',parents:[],partner:'',photo:'',ord:Date.now()},o);
+  state.people.push(p);touched();sel=p.id;render(false,p.id);renderPanel(true);
+  const n=$('f-name');n.focus();n.select();return p;
+}
+$('a-child').onclick=()=>{const p=byId(sel);const ps=[p.id];if(p.partner&&byId(p.partner))ps.push(p.partner);addPerson({parents:ps,place:p.place})};
+$('a-sib').onclick=()=>{const p=byId(sel);addPerson({parents:p.parents.filter(byId),place:p.place})};
+$('a-partner').onclick=()=>{const p=byId(sel);const id=uid();p.partner=id;addPerson({id,partner:p.id,place:p.place})};
+$('a-parent').onclick=()=>{
+  const p=byId(sel);const ex=p.parents.filter(byId);const id=uid();
+  const np={id,place:p.place};
+  if(ex.length===1){const o=byId(ex[0]);if(!o.partner||!byId(o.partner)){o.partner=id;np.partner=o.id}}
+  state.people.forEach(q=>{if(q.id!==p.id&&ex.length===1&&q.parents.length===1&&q.parents[0]===ex[0])q.parents.push(id)});
+  p.parents=[...ex,id];addPerson(np);
+};
+let delArmed=false,delT;
+const delBtn=$('a-del');
+function resetDel(){delArmed=false;clearTimeout(delT);delBtn.textContent='Slett person'}
+delBtn.onclick=()=>{
+  if(!delArmed){delArmed=true;delBtn.textContent='Trykk igjen for å slette';delT=setTimeout(resetDel,3500);return}
+  const id=sel;state.people=state.people.filter(p=>p.id!==id);
+  state.people.forEach(p=>{p.parents=p.parents.filter(i=>i!==id);if(p.partner===id)p.partner=''});
+  touched();sel=null;render(false);renderPanel();
+};
+
+/* ---------------- Toolbar ---------------- */
+const fam=$('family');
+fam.addEventListener('input',()=>{state.family=fam.textContent.replace(/\s+/g,' ').slice(0,60);touched()});
+fam.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fam.blur()}});
+fam.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text')||'').replace(/\s+/g,' '))});
+fam.addEventListener('blur',()=>{fam.textContent=(state.family||'').trim()||'Øvrebø Slekta';state.family=fam.textContent;save()});
+$('add').onclick=()=>addPerson({});
+$('zin').onclick=()=>{zoom=Math.min(1.6,+(zoom+.1).toFixed(2));applyZoom()};
+$('zout').onclick=()=>{zoom=Math.max(.3,+(zoom-.1).toFixed(2));applyZoom()};
+$('fit').onclick=fit;
+const menu=$('menu');
+menu.addEventListener('click',e=>{if(e.target.closest('.menu-pop button'))menu.open=false});
+document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});
+
+/* Confirm */
+const cBox=$('confirm'),cIn=$('c-input'),cOk=$('c-ok');
+let cFn=null,cWord='';
+function ask(title,text,word,okLabel,fn){
+  $('c-title').textContent=title;$('c-text').textContent=text;
+  $('c-word').textContent=word;cOk.textContent=okLabel;cWord=word;cFn=fn;
+  cIn.value='';cOk.disabled=true;cBox.hidden=false;setTimeout(()=>cIn.focus(),50);
+}
+const cClose=()=>{cBox.hidden=true;cFn=null};
+cIn.addEventListener('input',()=>{cOk.disabled=cIn.value.trim().toUpperCase()!==cWord});
+$('c-form').addEventListener('submit',e=>{e.preventDefault();if(cOk.disabled||!cFn)return;const f=cFn;cClose();f()});
+$('c-cancel').onclick=cClose;
+
+/* Overlays: close on backdrop and Escape */
+const closers={confirm:cClose,mem:()=>{$('mem').hidden=true},imp:()=>{$('imp').hidden=true}};
+for(const id in closers)$(id).addEventListener('click',e=>{if(e.target.id===id)closers[id]()});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  for(const id in closers)if(!$(id).hidden){closers[id]();return}
+  if(menu.open){menu.open=false;return}
+  if(sel)closePanel();
+});
+
+/* Backup */
+$('m-backup').onclick=()=>{
+  const data={family:state.family,exported:new Date().toISOString(),people:state.people.map(p=>({id:p.id,...pick(p)}))};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download='ovrebo-slekta-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+
+/* Import */
+const imp=$('imp'),iMsg=$('i-msg');
+function openImport(){$('i-text').value='';$('i-file').value='';iMsg.textContent='';iMsg.className='ph-msg';imp.hidden=false;setTimeout(()=>$('i-text').focus(),50)}
+$('m-import').onclick=openImport;$('e-import').onclick=openImport;
+$('i-close').onclick=()=>{imp.hidden=true};
+$('i-file').onchange=async()=>{const f=$('i-file').files[0];if(f){try{$('i-text').value=await f.text()}catch(e){}}};
+function importData(obj){
+  if(!obj||!Array.isArray(obj.people))throw new Error('format');
+  const base=Date.now();
+  const clean=obj.people.filter(p=>p&&typeof p.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(p.id))
+    .map((p,i)=>({id:p.id,...pick(p),ord:typeof p.ord==='number'&&p.ord>0?p.ord:base+i}));
+  clean.forEach(p=>{if(!p.name)p.name='Uten navn'});
+  const m=new Map(state.people.map(p=>[p.id,p]));
+  clean.forEach(p=>m.set(p.id,p));
+  state.people=[...m.values()].sort(byOrd);
+  if(typeof obj.family==='string'&&obj.family.trim())state.family=obj.family.trim().slice(0,60);
+  fam.textContent=state.family;
+  touched();if(LIVE)flush();
+  sel=null;renderPanel();render(true);fit();updateEmpty();
+  return clean.length;
+}
+$('i-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  let obj;try{obj=JSON.parse($('i-text').value.trim())}catch(err){iMsg.textContent='Fant ikke gyldig tekst å importere. Kopier hele teksten fra «Eksporter».';iMsg.className='ph-msg err';return}
+  try{const n=importData(obj);imp.hidden=true;setTimeout(()=>alert(`${n} ${n===1?'person':'personer'} ble importert.`),50)}
+  catch(err){iMsg.textContent='Teksten ser ikke ut som et slektstre.';iMsg.className='ph-msg err'}
+});
+
+/* Empty tree */
+function updateEmpty(){$('empty').hidden=!(LIVE&&col&&state.people.length===0)}
+$('e-seed').onclick=()=>{const s=SAMPLE();state.people=s.people;if(!state.family)state.family=s.family;fam.textContent=state.family;touched();flush();render(true);fit();updateEmpty()};
+
+/* Install */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(ios&&!standalone&&!lsGet('slekta-ioshint'))$('ioshint').hidden=false;
+$('ioshint-x').onclick=()=>{$('ioshint').hidden=true;lsSet('slekta-ioshint','1')};
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------------- Firebase ---------------- */
+function startFirebase(){
+  firebase.initializeApp(FB);
+  auth=firebase.auth();auth.languageCode='no';
+  db=firebase.firestore();
+  db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  gateView('loading','Kobler til…');
+  auth.onAuthStateChanged(handleUser);
+}
+async function handleUser(u){
+  stopData();
+  if(!u){me=null;gateView('form');return}
+  if(!u.emailVerified){gateView('verify');return}
+  const em=(u.email||'').toLowerCase();
+  gateView('loading','Sjekker tilgang…');
+  try{
+    const d=await db.collection('members').doc(em).get();
+    if(!d.exists){gateView('notmember');return}
+    lsSet('slekta-member',em);
+  }catch(e){
+    if(e&&e.code==='permission-denied'){gateView('notmember');return}
+    if(lsGet('slekta-member')!==em){gateView('loading','Får ikke kontakt med databasen. Sjekk nettet og prøv igjen.',[['Prøv igjen',()=>handleUser(auth.currentUser)]]);return}
+  }
+  me=em;$('gate').hidden=true;$('who').textContent='Logget inn som '+em;
+  startData();
+}
+function startData(){
+  col=db.collection('people');metaDoc=db.collection('meta').doc('tree');
+  let first=true;
+  unsubs.push(col.onSnapshot(snap=>{
+    const remote=new Map();
+    snap.forEach(d=>{const x=d.data();remote.set(d.id,{id:d.id,...pick(x)});meta[d.id]={by:x.updatedBy||'',at:x.updatedAt&&x.updatedAt.toDate?x.updatedAt.toDate():null}});
+    const local=new Map(state.people.map(p=>[p.id,p]));
+    const out=[];let selChanged=false;
+    for(const [id,r] of remote){
+      const l=local.get(id);
+      if(l&&synced.has(id)&&sig(l)!==synced.get(id)){out.push(l);continue} // local edit not sent yet
+      if(!l&&synced.has(id)&&flushT)continue;                                 // local delete not sent yet
+      if(id===sel&&(!l||sig(l)!==sig(r)))selChanged=true;
+      out.push(r);synced.set(id,sig(r));
+    }
+    for(const [id,l] of local)if(!remote.has(id)){
+      if(!synced.has(id))out.push(l);                                         // new, not sent yet
+      else{if(sig(l)!==synced.get(id))out.push(l);synced.delete(id)}          // deleted by someone else
+    }
+    state.people=out.sort(byOrd);
+    if(sel&&!byId(sel))sel=null;
+    render(first);if(first){fit();first=false;setStatus(navigator.onLine?'ok':'offline')}
+    const typing=panel.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    renderPanel(selChanged&&!typing);
+    updateEmpty();
+  },err=>{console.error(err);setStatus('err');if(err.code==='permission-denied')handleUser(auth.currentUser)}));
+  unsubs.push(metaDoc.onSnapshot(d=>{
+    const f=d.exists&&d.data().family;
+    if(f){syncedFamily=f;if(document.activeElement!==fam){state.family=f;fam.textContent=f}}
+    else if(!fam.textContent)fam.textContent=state.family;
+  },()=>{}));
+}
+function stopData(){
+  unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
+  col=null;metaDoc=null;clearTimeout(flushT);flushT=null;synced.clear();syncedFamily=null;
+  state.people=[];sel=null;renderPanel();render(false);$('empty').hidden=true;
+}
+$('m-out').onclick=async()=>{if(flushT)await flush();lsSet('slekta-member',null);auth.signOut()};
+
+/* Gate */
+const gate=$('gate'),gForm=$('g-form'),gMsg=$('g-msg'),gActs=$('g-acts');
+let gMode='in';
+function say(t,kind){gMsg.textContent=t||'';gMsg.className='g-msg'+(kind?' '+kind:'')}
+function gateView(view,text,acts){
+  gate.hidden=false;say('');
+  gForm.hidden=view!=='form';$('g-links').hidden=view!=='form';
+  gActs.innerHTML='';gActs.hidden=true;
+  const u=auth&&auth.currentUser;
+  const addAct=(label,fn,primary)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(primary?' primary':'');b.textContent=label;b.onclick=fn;gActs.appendChild(b);gActs.hidden=false};
+  if(view==='loading'){$('g-text').textContent=text||'';(acts||[]).forEach(a=>addAct(a[0],a[1],true))}
+  else if(view==='form'){setMode(gMode)}
+  else if(view==='verify'){
+    $('g-text').textContent=`Vi har sendt en e-post til ${u.email}. Trykk på lenken i e-posten for å bekrefte adressen, og kom så tilbake hit. Sjekk søppelpost hvis du ikke finner den.`;
+    addAct('Logg ut',()=>auth.signOut());
+    addAct('Send på nytt',async()=>{try{await u.sendEmailVerification();say('Ny e-post er sendt.','ok')}catch(e){say(fbErr(e),'err')}});
+    addAct('Jeg har bekreftet',async()=>{try{await u.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);handleUser(auth.currentUser)}else say('Adressen er ikke bekreftet ennå. Trykk på lenken i e-posten først.','err')}catch(e){say(fbErr(e),'err')}},true);
+  }
+  else if(view==='notmember'){
+    $('g-text').textContent=`Du er logget inn som ${u.email}, men står ikke på lista over slekta ennå. Be noen som allerede er med om å invitere deg fra Meny → Inviter til slekta. Trykk så «Prøv igjen».`;
+    addAct('Logg ut',()=>auth.signOut());
+    addAct('Prøv igjen',()=>handleUser(auth.currentUser),true);
+  }
+}
+function setMode(m){
+  gMode=m;
+  const T={in:['Logg inn for å se og redigere slektstreet.','Logg inn','Ny her? Lag konto'],up:['Lag en konto med e-postadressen du ble invitert med. Velg et passord på minst 6 tegn.','Lag konto','Har du konto? Logg inn'],reset:['Skriv e-postadressen din, så sender vi en lenke for å lage nytt passord.','Send lenke','Tilbake til innlogging']}[m];
+  $('g-text').textContent=T[0];$('g-go').textContent=T[1];$('g-mode').textContent=T[2];
+  $('g-pwf').hidden=m==='reset';$('g-pw').required=m!=='reset';
+  $('g-pw').autocomplete=m==='up'?'new-password':'current-password';
+  $('g-forgot').hidden=m!=='in';say('');
+}
+$('g-mode').onclick=()=>setMode(gMode==='in'?'up':'in');
+$('g-forgot').onclick=()=>setMode('reset');
+gForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const em=$('g-email').value.trim(),pw=$('g-pw').value;
+  const go=$('g-go');go.disabled=true;say('Et øyeblikk…');
+  try{
+    if(gMode==='in')await auth.signInWithEmailAndPassword(em,pw);
+    else if(gMode==='up'){const c=await auth.createUserWithEmailAndPassword(em,pw);await c.user.sendEmailVerification();gateView('verify')}
+    else{await auth.sendPasswordResetEmail(em);setMode('in');say('Sjekk e-posten din for en lenke til nytt passord.','ok')}
+  }catch(err){say(fbErr(err),'err')}
+  finally{go.disabled=false}
+});
+function fbErr(e){
+  const c=e&&e.code||'';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return 'Feil e-post eller passord.';
+  if(/email-already-in-use/.test(c))return 'Det finnes allerede en konto med denne e-posten. Logg inn i stedet.';
+  if(/weak-password/.test(c))return 'Passordet må ha minst 6 tegn.';
+  if(/invalid-email/.test(c))return 'Det ser ikke ut som en gyldig e-postadresse.';
+  if(/too-many-requests/.test(c))return 'For mange forsøk. Vent litt og prøv igjen.';
+  if(/network/.test(c))return 'Ingen kontakt med nettet. Sjekk tilkoblingen.';
+  if(/operation-not-allowed/.test(c))return 'Innlogging med e-post er ikke slått på i Firebase ennå.';
+  return 'Noe gikk galt. Prøv igjen.';
+}
+
+/* Invite */
+const mem=$('mem'),mMsg=$('m-msg');
+function mSay(t,kind){mMsg.textContent=t;mMsg.className='ph-msg'+(kind?' '+kind:'')}
+async function loadMembers(){
+  const list=$('m-list');list.innerHTML='<span class="none">Henter…</span>';
+  try{
+    const s=await db.collection('members').get();
+    const rows=[];s.forEach(d=>rows.push(d.id));rows.sort();
+    list.innerHTML=rows.map(em=>`<div class="mrow"><span>${esc(em)}</span>${em===me?'<span class="none">deg</span>':`<button type="button" class="link" data-rm="${esc(em)}">Fjern</button>`}</div>`).join('')||'<span class="none">Ingen</span>';
+  }catch(e){list.innerHTML='<span class="none">Klarte ikke å hente lista.</span>'}
+}
+$('m-invite').onclick=()=>{$('m-email').value='';mSay('');$('m-link').value=location.origin+location.pathname;$('m-copy').textContent='Kopier';mem.hidden=false;loadMembers();setTimeout(()=>$('m-email').focus(),50)};
+$('m-close').onclick=()=>{mem.hidden=true};
+$('m-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const em=$('m-email').value.trim().toLowerCase();
+  if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(em)){mSay('Skriv en gyldig e-postadresse.','err');return}
+  mSay('Legger til…');
+  try{await db.collection('members').doc(em).set({invitedBy:me,at:firebase.firestore.FieldValue.serverTimestamp()});mSay(`${em} er invitert. Send dem lenken under.`,'ok');$('m-email').value='';loadMembers()}
+  catch(err){mSay('Klarte ikke å invitere. Prøv igjen.','err')}
+});
+$('m-list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;const em=b.dataset.rm;
+  mem.hidden=true;
+  ask('Fjerne fra slekta?',`${em} mister tilgangen til treet. Personene de har lagt inn blir værende.`,'FJERN','Fjern',async()=>{try{await db.collection('members').doc(em).delete()}catch(err){}mem.hidden=false;loadMembers()});
+});
+$('m-copy').onclick=async()=>{const i=$('m-link');i.select();let ok=false;try{await navigator.clipboard.writeText(i.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(_){}}$('m-copy').textContent=ok?'Kopiert':'Kopier'};
+
+/* ---------------- Tree of life background ---------------- */
+const cv=$('bg'),bx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let BW=0,BH=0,colr={};
+function readCols(){const cs=getComputedStyle(document.documentElement);colr={branch:cs.getPropertyValue('--branch').trim()||'#7b634a',leaf:cs.getPropertyValue('--accent').trim()||'#2c7552',gold:cs.getPropertyValue('--gold').trim()||'#a97c2c'}}
+function resizeBg(){const d=Math.min(2,devicePixelRatio||1);BW=innerWidth;BH=innerHeight;cv.width=BW*d;cv.height=BH*d;bx.setTransform(d,0,0,d,0,0)}
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function grow(d,maxD,ang,len,spread){const n={d,ang,len,ph:rnd()*6.283,k:[]};if(d<maxD){const c=d<2?3:2;for(let i=0;i<c;i++){const base=c===3?(i-1)*spread*1.25:(i?spread:-spread);n.k.push(grow(d+1,maxD,base+(rnd()-.5)*.4,len*(.7+rnd()*.12),spread))}}return n}
+const CMAX=8,RMAX=6;
+const crown=grow(0,CMAX,0,1,.44);seed=29;const roots=grow(0,RMAX,0,.45,.62);
+const falling=Array.from({length:16},()=>({x:0,y:-1e4,vx:0,vy:0,r:0,a:0,va:0,c:0}));
+function walk(n,x,y,a,Ln,t,p,dir,maxD,paths,leafA,leafB,moving){
+  const g=Math.min(1,Math.max(0,p*(maxD+2)-n.d));if(g<=0)return;
+  const sw=moving?Math.sin(t*.0007+n.ph)*.014*n.d*(dir>0?1:.25):0;
+  const ang=a+n.ang+sw,l=n.len*Ln*g;
+  const x2=x+Math.sin(ang)*l,y2=y-Math.cos(ang)*l*dir;
+  paths[n.d].moveTo(x,y);paths[n.d].lineTo(x2,y2);
+  if(g<1)return;
+  if(dir>0&&n.d>=maxD-1){
+    const r=(2+(n.ph*7%1)*3)*(Ln/130)*(moving?1+Math.sin(t*.002+n.ph*3)*.08:1);
+    const rx=r*1.7,rot=ang+n.ph,P=n.ph>4.6?leafB:leafA;
+    P.moveTo(x2+rx*Math.cos(rot),y2+rx*Math.sin(rot));P.ellipse(x2,y2,rx,r,rot,0,6.283);
+  }
+  for(const k of n.k)walk(k,x2,y2,ang,Ln,t,p,dir,maxD,paths,leafA,leafB,moving);
+}
+let t0=null,last=0;
+function draw(t){
+  if(t0==null)t0=t;
+  const moving=!RM.matches;
+  const p=moving?Math.min(1,(t-t0)/3400):1,e=1-Math.pow(1-p,3);
+  bx.clearRect(0,0,BW,BH);
+  const Ln=Math.min(BW*.13,BH*.17),X=BW/2,Y=BH*.68;
+  bx.strokeStyle=colr.gold;bx.lineWidth=1;
+  bx.globalAlpha=.16*e;bx.beginPath();bx.arc(X,Y-Ln*1.75,Ln*2.9,0,6.283);bx.stroke();
+  bx.globalAlpha=.08*e;bx.beginPath();bx.arc(X,Y-Ln*1.75,Ln*2.9+10,0,6.283);bx.stroke();
+  const cp=Array.from({length:CMAX+1},()=>new Path2D()),rp=Array.from({length:RMAX+1},()=>new Path2D());
+  const la=new Path2D(),lb=new Path2D();
+  walk(crown,X,Y,0,Ln,t,e,1,CMAX,cp,la,lb,moving);
+  walk(roots,X,Y,0,Ln,t,e,-1,RMAX,rp,null,null,moving);
+  bx.strokeStyle=colr.branch;bx.lineCap='round';
+  for(let d=0;d<=CMAX;d++){bx.globalAlpha=.42;bx.lineWidth=Math.max(.6,Math.pow(CMAX+1-d,1.6)*.33*(Ln/130));bx.stroke(cp[d])}
+  for(let d=0;d<=RMAX;d++){bx.globalAlpha=.26;bx.lineWidth=Math.max(.5,Math.pow(RMAX+1-d,1.6)*.42*(Ln/130));bx.stroke(rp[d])}
+  bx.globalAlpha=.34*Math.min(1,p*1.5);bx.fillStyle=colr.leaf;bx.fill(la);
+  bx.globalAlpha=.4*Math.min(1,p*1.5);bx.fillStyle=colr.gold;bx.fill(lb);
+  if(moving&&p>=1){
+    for(const f of falling){
+      if(f.y>BH+20||f.y<-1e3){f.x=X+(rnd()-.5)*Ln*5;f.y=Y-Ln*(1.5+rnd()*2.2);f.vx=(rnd()-.3)*.35;f.vy=.25+rnd()*.45;f.r=2+rnd()*3;f.a=rnd()*6;f.va=(rnd()-.5)*.04;f.c=rnd()>.6;f.y-=rnd()*BH*.3}
+      f.x+=f.vx+Math.sin(t*.001+f.a)*.3;f.y+=f.vy;f.a+=f.va;
+      bx.globalAlpha=.4;bx.fillStyle=f.c?colr.gold:colr.leaf;bx.beginPath();bx.ellipse(f.x,f.y,f.r*1.7,f.r,f.a,0,6.283);bx.fill();
+    }
+  }
+  bx.globalAlpha=1;
+}
+function loop(t){if(document.visibilityState==='visible'&&t-last>32){last=t;draw(t)}if(!RM.matches)requestAnimationFrame(loop)}
+readCols();resizeBg();
+if(RM.matches)draw(0);else requestAnimationFrame(loop);
+addEventListener('resize',()=>{resizeBg();if(RM.matches)draw(0)});
+const recolor=()=>{readCols();if(RM.matches)draw(0)};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',recolor);
+RM.addEventListener('change',()=>{if(RM.matches)draw(0);else requestAnimationFrame(loop)});
+
+/* ---------------- Start ---------------- */
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(L&&(zoom<1||L.W*zoom>vp.clientWidth))fit()},150)});
+if(!LIVE){
+  try{const s=JSON.parse(lsGet(DEMO_KEY)||'null');state=s&&Array.isArray(s.people)?{family:s.family||'Øvrebø Slekta',people:s.people.map(p=>({id:p.id,...pick(p)}))}:SAMPLE()}catch(e){state=SAMPLE()}
+  fam.textContent=state.family;
+  $('demo').hidden=false;$('m-invite').hidden=true;$('m-out').hidden=true;$('who').hidden=true;
+  setStatus('demo');render(true);fit();
+}else{
+  render(false);startFirebase();
+}
+})();
+</script>
+</body>
+</html>
