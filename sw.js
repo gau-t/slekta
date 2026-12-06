@@ -1,6 +1,6 @@
 // Service worker: gjør at appen åpner seg uten nett.
 // Øk versjonsnummeret når du laster opp nye filer, så får alle den nye versjonen.
-const VERSION = 'slekta-v1';
+const VERSION = 'slekta-v2';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

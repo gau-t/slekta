@@ -175,6 +175,11 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
 .mrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .link{font-size:13px;color:var(--danger)}
+.mrow .link.ok{color:var(--accent);font-weight:600}
+.mrow .racts{flex:none;display:flex;gap:12px;overflow:visible}
+.mrow small{color:var(--muted)}
+.badge{display:inline-grid;place-items:center;margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gold);color:#fff;font-size:11px;font-weight:700;line-height:1}
+.badge[hidden]{display:none}
 
 /* Sign-in gate */
 #gate{z-index:50;background:color-mix(in srgb,var(--bg) 70%,transparent)}
@@ -218,10 +223,10 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
       </div>
       <button class="btn" id="fit">Tilpass</button>
       <details class="menu" id="menu">
-        <summary class="btn">Meny</summary>
+        <summary class="btn">Meny<span class="badge" id="badge" hidden></span></summary>
         <div class="menu-pop">
           <div class="who" id="who"></div>
-          <button id="m-invite">Inviter til slekta</button>
+          <button id="m-invite">Medlemmer</button>
           <button id="install" hidden>Installer som app</button>
           <button id="m-backup">Last ned sikkerhetskopi</button>
           <button id="m-import">Importer</button>
@@ -298,17 +303,17 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
   </form>
 </div>
 
-<!-- Invite -->
+<!-- Members and requests -->
 <div id="mem" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
-  <form class="dlg" id="m-form">
-    <h3 id="m-title">Inviter til slekta</h3>
-    <p>Skriv e-postadressen til den du vil invitere. Send dem lenken under. De lager en konto med den samme e-postadressen og kommer rett inn.</p>
-    <div class="field"><label for="m-email">E-post</label><input id="m-email" type="email" autocomplete="off" inputmode="email" placeholder="navn@eksempel.no"></div>
-    <div class="btns"><button type="button" class="btn" id="m-close">Lukk</button><button type="submit" class="btn primary" id="m-add">Inviter</button></div>
-    <span class="ph-msg" id="m-msg"></span>
+  <div class="dlg">
+    <h3 id="m-title">Medlemmer</h3>
+    <p id="m-intro"></p>
     <div class="field"><label for="m-link">Lenke til appen</label><div class="copyrow"><input id="m-link" readonly><button type="button" class="btn" id="m-copy">Kopier</button></div></div>
+    <div class="field" id="m-reqf" hidden><label>Venter på godkjenning</label><div class="mlist" id="m-reqs"></div></div>
     <div class="field"><label>Med i slekta</label><div class="mlist" id="m-list"></div></div>
-  </form>
+    <span class="ph-msg" id="m-msg"></span>
+    <div class="btns"><button type="button" class="btn" id="m-close">Lukk</button></div>
+  </div>
 </div>
 
 <!-- Import -->
@@ -330,6 +335,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
     <h3 id="g-title">Øvrebø Slekta</h3>
     <p id="g-text"></p>
     <form id="g-form" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div class="field" id="g-namef" hidden><label for="g-name">Navnet ditt</label><input id="g-name" autocomplete="name" maxlength="80" placeholder="Fornavn og etternavn"></div>
       <div class="field"><label for="g-email">E-post</label><input id="g-email" type="email" autocomplete="email" inputmode="email" required></div>
       <div class="field" id="g-pwf"><label for="g-pw">Passord</label><input id="g-pw" type="password" autocomplete="current-password" minlength="6"></div>
       <button type="submit" class="btn primary g-main" id="g-go">Logg inn</button>
@@ -338,6 +344,7 @@ header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-be
       <button type="button" class="link" id="g-mode">Ny her? Lag konto</button>
       <button type="button" class="link" id="g-forgot">Glemt passord?</button>
     </div>
+    <div class="field" id="g-req" hidden><label for="g-reqname">Navnet ditt</label><input id="g-reqname" autocomplete="name" maxlength="80" placeholder="Fornavn og etternavn"></div>
     <div id="g-acts" class="btns" hidden></div>
     <div class="g-msg" id="g-msg" aria-live="polite"></div>
   </div>
@@ -760,22 +767,49 @@ function startFirebase(){
   gateView('loading','Kobler til…');
   auth.onAuthStateChanged(handleUser);
 }
+let admin=false,reqs=[],signupName=null,waitUnsub=null;
+function stopWait(){if(waitUnsub){try{waitUnsub()}catch(e){}waitUnsub=null}}
 async function handleUser(u){
-  stopData();
-  if(!u){me=null;gateView('form');return}
-  if(!u.emailVerified){gateView('verify');return}
+  stopData();stopWait();
+  if(!u){me=null;admin=false;gateView('form');return}
   const em=(u.email||'').toLowerCase();
   gateView('loading','Sjekker tilgang…');
   try{
-    const d=await db.collection('members').doc(em).get();
-    if(!d.exists){gateView('notmember');return}
-    lsSet('slekta-member',em);
+    const d=await db.collection('members').doc(em).get({source:'server'});
+    if(!d.exists){await noAccess(u,em);return}
+    admin=d.data().rolle==='admin';
+    lsSet('slekta-member',em);lsSet('slekta-admin',admin?'1':null);
   }catch(e){
-    if(e&&e.code==='permission-denied'){gateView('notmember');return}
+    if(e&&e.code==='permission-denied'){await noAccess(u,em);return}
     if(lsGet('slekta-member')!==em){gateView('loading','Får ikke kontakt med databasen. Sjekk nettet og prøv igjen.',[['Prøv igjen',()=>handleUser(auth.currentUser)]]);return}
+    admin=lsGet('slekta-admin')==='1';
   }
   me=em;$('gate').hidden=true;$('who').textContent='Logget inn som '+em;
   startData();
+  if(admin)watchRequests();
+}
+async function noAccess(u,em){
+  if(signupName){const n=signupName;signupName=null;await sendRequest(n);return}
+  let r=null;
+  try{const s=await db.collection('requests').doc(em).get();if(s.exists)r=s.data()}catch(e){}
+  if(r)waitView(r.name);else gateView('notmember');
+}
+async function sendRequest(name){
+  name=(name||'').trim().slice(0,80);
+  if(!name){say('Skriv navnet ditt.','err');return}
+  const u=auth.currentUser;if(!u)return;
+  say('Sender…');
+  try{
+    await db.collection('requests').doc(u.email.toLowerCase()).set({name,uid:u.uid,at:firebase.firestore.FieldValue.serverTimestamp()});
+    waitView(name);
+  }catch(e){console.error(e);gateView('notmember');say('Klarte ikke å sende forespørselen. Prøv igjen.','err')}
+}
+function waitView(name){
+  gateView('pending',name);
+  const u=auth.currentUser;if(!u)return;
+  stopWait();
+  // Slipp inn automatisk så snart forespørselen er godkjent
+  waitUnsub=db.collection('members').doc(u.email.toLowerCase()).onSnapshot(d=>{if(d.exists&&!d.metadata.fromCache){stopWait();handleUser(auth.currentUser)}},()=>{});
 }
 function startData(){
   col=db.collection('people');metaDoc=db.collection('meta').doc('tree');
@@ -813,8 +847,9 @@ function stopData(){
   unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
   col=null;metaDoc=null;clearTimeout(flushT);flushT=null;synced.clear();syncedFamily=null;
   state.people=[];sel=null;renderPanel();render(false);$('empty').hidden=true;
+  reqs=[];$('badge').hidden=true;$('m-invite').textContent='Medlemmer';$('mem').hidden=true;
 }
-$('m-out').onclick=async()=>{if(flushT)await flush();lsSet('slekta-member',null);auth.signOut()};
+$('m-out').onclick=async()=>{if(flushT)await flush();lsSet('slekta-member',null);lsSet('slekta-admin',null);auth.signOut()};
 
 /* Gate */
 const gate=$('gate'),gForm=$('g-form'),gMsg=$('g-msg'),gActs=$('g-acts');
@@ -822,28 +857,29 @@ let gMode='in';
 function say(t,kind){gMsg.textContent=t||'';gMsg.className='g-msg'+(kind?' '+kind:'')}
 function gateView(view,text,acts){
   gate.hidden=false;say('');
-  gForm.hidden=view!=='form';$('g-links').hidden=view!=='form';
+  gForm.hidden=view!=='form';$('g-links').hidden=view!=='form';$('g-req').hidden=view!=='notmember';
   gActs.innerHTML='';gActs.hidden=true;
   const u=auth&&auth.currentUser;
   const addAct=(label,fn,primary)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(primary?' primary':'');b.textContent=label;b.onclick=fn;gActs.appendChild(b);gActs.hidden=false};
   if(view==='loading'){$('g-text').textContent=text||'';(acts||[]).forEach(a=>addAct(a[0],a[1],true))}
   else if(view==='form'){setMode(gMode)}
-  else if(view==='verify'){
-    $('g-text').textContent=`Vi har sendt en e-post til ${u.email}. Trykk på lenken i e-posten for å bekrefte adressen, og kom så tilbake hit. Sjekk søppelpost hvis du ikke finner den.`;
-    addAct('Logg ut',()=>auth.signOut());
-    addAct('Send på nytt',async()=>{try{await u.sendEmailVerification();say('Ny e-post er sendt.','ok')}catch(e){say(fbErr(e),'err')}});
-    addAct('Jeg har bekreftet',async()=>{try{await u.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);handleUser(auth.currentUser)}else say('Adressen er ikke bekreftet ennå. Trykk på lenken i e-posten først.','err')}catch(e){say(fbErr(e),'err')}},true);
-  }
   else if(view==='notmember'){
-    $('g-text').textContent=`Du er logget inn som ${u.email}, men står ikke på lista over slekta ennå. Be noen som allerede er med om å invitere deg fra Meny → Inviter til slekta. Trykk så «Prøv igjen».`;
+    $('g-text').textContent=`Du er logget inn som ${u.email}, men har ikke tilgang til slekta ennå. Skriv navnet ditt og be om tilgang. Du kommer inn så snart forespørselen er godkjent.`;
     addAct('Logg ut',()=>auth.signOut());
-    addAct('Prøv igjen',()=>handleUser(auth.currentUser),true);
+    addAct('Be om tilgang',()=>sendRequest($('g-reqname').value),true);
+    setTimeout(()=>$('g-reqname').focus(),50);
+  }
+  else if(view==='pending'){
+    $('g-text').textContent=`Takk, ${text}! Forespørselen din er sendt. Du kommer inn så snart den er godkjent. Du kan lukke appen så lenge og åpne den igjen senere.`;
+    addAct('Logg ut',()=>auth.signOut());
+    addAct('Sjekk igjen',()=>handleUser(auth.currentUser),true);
   }
 }
 function setMode(m){
   gMode=m;
-  const T={in:['Logg inn for å se og redigere slektstreet.','Logg inn','Ny her? Lag konto'],up:['Lag en konto med e-postadressen du ble invitert med. Velg et passord på minst 6 tegn.','Lag konto','Har du konto? Logg inn'],reset:['Skriv e-postadressen din, så sender vi en lenke for å lage nytt passord.','Send lenke','Tilbake til innlogging']}[m];
+  const T={in:['Logg inn for å se og redigere slektstreet.','Logg inn','Ny her? Be om tilgang'],up:['Skriv navnet ditt, e-postadressen din og et passord på minst 6 tegn. Når forespørselen er godkjent, kommer du inn.','Be om tilgang','Har du konto? Logg inn'],reset:['Skriv e-postadressen din, så sender vi en lenke for å lage nytt passord.','Send lenke','Tilbake til innlogging']}[m];
   $('g-text').textContent=T[0];$('g-go').textContent=T[1];$('g-mode').textContent=T[2];
+  $('g-namef').hidden=m!=='up';$('g-name').required=m==='up';
   $('g-pwf').hidden=m==='reset';$('g-pw').required=m!=='reset';
   $('g-pw').autocomplete=m==='up'?'new-password':'current-password';
   $('g-forgot').hidden=m!=='in';say('');
@@ -856,7 +892,12 @@ gForm.addEventListener('submit',async e=>{
   const go=$('g-go');go.disabled=true;say('Et øyeblikk…');
   try{
     if(gMode==='in')await auth.signInWithEmailAndPassword(em,pw);
-    else if(gMode==='up'){const c=await auth.createUserWithEmailAndPassword(em,pw);await c.user.sendEmailVerification();gateView('verify')}
+    else if(gMode==='up'){
+      const name=$('g-name').value.trim();
+      if(!name){say('Skriv navnet ditt.','err');return}
+      signupName=name;
+      try{await auth.createUserWithEmailAndPassword(em,pw)}catch(err){signupName=null;throw err}
+    }
     else{await auth.sendPasswordResetEmail(em);setMode('in');say('Sjekk e-posten din for en lenke til nytt passord.','ok')}
   }catch(err){say(fbErr(err),'err')}
   finally{go.disabled=false}
@@ -873,26 +914,55 @@ function fbErr(e){
   return 'Noe gikk galt. Prøv igjen.';
 }
 
-/* Invite */
+/* Members and access requests */
 const mem=$('mem'),mMsg=$('m-msg');
-function mSay(t,kind){mMsg.textContent=t;mMsg.className='ph-msg'+(kind?' '+kind:'')}
+function mSay(t,kind){mMsg.textContent=t||'';mMsg.className='ph-msg'+(kind?' '+kind:'')}
+function watchRequests(){
+  unsubs.push(db.collection('requests').onSnapshot(s=>{
+    reqs=[];s.forEach(d=>{const x=d.data();reqs.push({em:d.id,name:x.name||'',at:x.at&&x.at.toMillis?x.at.toMillis():0})});
+    reqs.sort((a,b)=>a.at-b.at);
+    const b=$('badge');b.textContent=reqs.length;b.hidden=!reqs.length;
+    $('m-invite').textContent=reqs.length?`Medlemmer (${reqs.length} venter)`:'Medlemmer';
+    if(!mem.hidden)renderReqs();
+  },err=>console.error(err)));
+}
+function renderReqs(){
+  $('m-reqf').hidden=!admin||!reqs.length;
+  $('m-reqs').innerHTML=reqs.map(r=>`<div class="mrow"><span><b>${esc(r.name)}</b><br><small>${esc(r.em)}</small></span><span class="racts"><button type="button" class="link" data-no="${esc(r.em)}">Avslå</button><button type="button" class="link ok" data-ok="${esc(r.em)}">Godkjenn</button></span></div>`).join('');
+}
 async function loadMembers(){
   const list=$('m-list');list.innerHTML='<span class="none">Henter…</span>';
   try{
     const s=await db.collection('members').get();
-    const rows=[];s.forEach(d=>rows.push(d.id));rows.sort();
-    list.innerHTML=rows.map(em=>`<div class="mrow"><span>${esc(em)}</span>${em===me?'<span class="none">deg</span>':`<button type="button" class="link" data-rm="${esc(em)}">Fjern</button>`}</div>`).join('')||'<span class="none">Ingen</span>';
+    const rows=[];s.forEach(d=>{const x=d.data();rows.push({em:d.id,name:x.navn||'',admin:x.rolle==='admin'})});
+    rows.sort((a,b)=>(a.name||a.em).localeCompare(b.name||b.em,'no'));
+    list.innerHTML=rows.map(r=>`<div class="mrow"><span>${r.name?`<b>${esc(r.name)}</b><br><small>${esc(r.em)}</small>`:esc(r.em)}</span>${r.em===me?'<span class="none">deg</span>':r.admin?'<span class="none">admin</span>':admin?`<button type="button" class="link" data-rm="${esc(r.em)}">Fjern</button>`:''}</div>`).join('')||'<span class="none">Ingen</span>';
   }catch(e){list.innerHTML='<span class="none">Klarte ikke å hente lista.</span>'}
 }
-$('m-invite').onclick=()=>{$('m-email').value='';mSay('');$('m-link').value=location.origin+location.pathname;$('m-copy').textContent='Kopier';mem.hidden=false;loadMembers();setTimeout(()=>$('m-email').focus(),50)};
+$('m-invite').onclick=()=>{
+  $('menu').open=false;mSay('');
+  $('m-intro').textContent=admin
+    ?'Send lenken til dem som skal være med. De lager en konto og ber om tilgang. Forespørselen dukker opp her, og du godkjenner den.'
+    :'Send lenken til dem som skal være med. De lager en konto og ber om tilgang, og administratoren godkjenner dem.';
+  $('m-link').value=location.origin+location.pathname;$('m-copy').textContent='Kopier';
+  renderReqs();mem.hidden=false;loadMembers();
+};
 $('m-close').onclick=()=>{mem.hidden=true};
-$('m-form').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const em=$('m-email').value.trim().toLowerCase();
-  if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(em)){mSay('Skriv en gyldig e-postadresse.','err');return}
-  mSay('Legger til…');
-  try{await db.collection('members').doc(em).set({invitedBy:me,at:firebase.firestore.FieldValue.serverTimestamp()});mSay(`${em} er invitert. Send dem lenken under.`,'ok');$('m-email').value='';loadMembers()}
-  catch(err){mSay('Klarte ikke å invitere. Prøv igjen.','err')}
+$('m-reqs').addEventListener('click',async e=>{
+  const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');
+  if(!ok&&!no)return;
+  const em=(ok||no).dataset.ok||(ok||no).dataset.no,r=reqs.find(x=>x.em===em);if(!r)return;
+  (ok||no).disabled=true;
+  try{
+    if(ok){
+      const b=db.batch();
+      b.set(db.collection('members').doc(em),{navn:r.name,godkjentAv:me,at:firebase.firestore.FieldValue.serverTimestamp()});
+      b.delete(db.collection('requests').doc(em));
+      await b.commit();mSay(`${r.name} er godkjent og kommer inn nå.`,'ok');loadMembers();
+    }else{
+      await db.collection('requests').doc(em).delete();mSay(`Forespørselen fra ${r.name} er avslått.`);
+    }
+  }catch(err){console.error(err);mSay('Det gikk ikke. Prøv igjen.','err');(ok||no).disabled=false}
 });
 $('m-list').addEventListener('click',e=>{
   const b=e.target.closest('[data-rm]');if(!b)return;const em=b.dataset.rm;
